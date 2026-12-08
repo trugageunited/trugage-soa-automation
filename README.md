@@ -1,0 +1,1 @@
+# TruGage monthly SOA automation
