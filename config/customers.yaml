@@ -1,0 +1,13 @@
+# Optional per-customer overrides, keyed by Zoho customer number (e.g. CUS-00003) or full name.
+# By default the email goes To the customer's primary contact email in Zoho Books,
+# and the greeting uses that contact's name.
+#
+#   to:   override the To address (comma-separated for several)
+#   attn: override the name used in "Dear ...," and on the SOA
+#   skip: true to leave this customer out of the monthly run
+#
+# Examples:
+# CUS-00018:
+#   to: f.khan@knh.sa, accounts@knh.sa
+# CUS-00026:
+#   skip: true
