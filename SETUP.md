@@ -15,6 +15,11 @@ Everything below is done once in a browser. No credentials ever go into the code
 
 ## 1. Zoho Books (read-only access)
 
+**Shortcut:** if you already have the Zoho Self Client used by the `tusc-database` repo, add one secret
+`ZOHO_CREDENTIALS_JSON` here with the same value (the contents of `.zoho_credentials.json`:
+`client_id`, `client_secret`, `refresh_token`, `api_domain`) and skip the rest of this step.
+Its `ZohoBooks.fullaccess.READ` scope covers everything this job reads.
+
 1. Open the Zoho API Console on your data centre: https://api-console.zoho.com (or https://api-console.zoho.sa).
 2. **Add Client > Self Client > Create**. Copy the **Client ID** and **Client Secret**.
 3. In the Self Client, open **Generate Code** and enter:

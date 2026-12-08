@@ -7,6 +7,7 @@
 """
 import argparse
 import datetime as dt
+import json
 import logging
 import os
 import re
@@ -117,6 +118,19 @@ def build_pack(zoho, inv: Invoice, cust: Customer, outdir: Path):
     return path, gaps
 
 
+def zoho_from_env():
+    """Zoho credentials from ZOHO_CREDENTIALS_JSON (same secret as the tusc-database repo) or separate secrets."""
+    blob = os.environ.get("ZOHO_CREDENTIALS_JSON", "").strip()
+    if blob:
+        j = json.loads(blob)
+        m = re.search(r"zohoapis\.([a-z.]+)$", (j.get("api_domain") or "").rstrip("/"))
+        return Zoho(j["client_id"], j["client_secret"], j["refresh_token"], dc=m.group(1) if m else None)
+    missing = [k for k in ("ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET", "ZOHO_REFRESH_TOKEN") if not os.environ.get(k)]
+    if missing:
+        raise SystemExit("Missing Zoho secrets: set ZOHO_CREDENTIALS_JSON, or " + ", ".join(missing))
+    return Zoho(os.environ["ZOHO_CLIENT_ID"], os.environ["ZOHO_CLIENT_SECRET"], os.environ["ZOHO_REFRESH_TOKEN"])
+
+
 def run(args):
     today = dt.datetime.now(RIYADH).date() if not args.date else d(args.date)
     if not (args.force or args.dry_run) and not is_run_day(today):
@@ -124,10 +138,13 @@ def run(args):
                  today, first_working_day(today.year, today.month))
         return 0
 
-    zoho = Zoho(os.environ["ZOHO_CLIENT_ID"], os.environ["ZOHO_CLIENT_SECRET"], os.environ["ZOHO_REFRESH_TOKEN"])
+    zoho = zoho_from_env()
     drive = gmail = None
     if not args.dry_run:
         from .google_api import Drive, Gmail, credentials
+        missing = [k for k in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN") if not os.environ.get(k)]
+        if missing:
+            raise SystemExit("Missing Google secrets for a live run: " + ", ".join(missing))
         creds = credentials(os.environ["GOOGLE_CLIENT_ID"], os.environ["GOOGLE_CLIENT_SECRET"],
                             os.environ["GOOGLE_REFRESH_TOKEN"])
         drive, gmail = Drive(creds), Gmail(creds)

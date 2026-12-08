@@ -61,3 +61,19 @@ def test_dry_run(tmp_path, monkeypatch):
     assert t.startswith("To: sara@acme.test\nCc: mohammed.mubeen@trugage.com, accountant@trugage.com\n")
     assert "Dear Sara Ali," in t and "SAR 150.00" in t and "of which SAR 100.00 is now past due" in t
     assert "2. INV-000002 for PO P200 (due on 30 Dec 2026) for SAR 50.00" in t
+
+
+def test_zoho_credentials_json(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(main, "Zoho", lambda *a, **k: seen.update(a=a, k=k))
+    monkeypatch.setenv("ZOHO_CREDENTIALS_JSON",
+                       '{"client_id":"i","client_secret":"s","refresh_token":"r","api_domain":"https://www.zohoapis.com"}')
+    main.zoho_from_env()
+    assert seen == {"a": ("i", "s", "r"), "k": {"dc": "com"}}
+
+
+def test_missing_zoho_secrets_message(monkeypatch):
+    for k in ("ZOHO_CREDENTIALS_JSON", "ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET", "ZOHO_REFRESH_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    with pytest.raises(SystemExit, match="Missing Zoho secrets"):
+        main.zoho_from_env()
