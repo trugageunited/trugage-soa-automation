@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,sans-serif;color:#1d1d1f;font-size:9.5pt}
+.page{position:relative;width:210mm;padding:12mm 14mm 32mm 18mm}
+.bar{position:fixed;left:0;top:0;bottom:0;width:5mm;background:#a51f24}
+.wm{position:fixed;right:-60mm;bottom:20mm;width:150mm;opacity:.07}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.head img{width:27mm}
+.co{text-align:right}
+.co .ar{font-family:'DejaVu Sans';font-weight:bold;font-size:15pt;direction:rtl}
+.co .en{font-weight:700;font-size:12pt;margin-top:1mm}
+.co .reg{font-size:7.5pt;color:#555;margin-top:1mm}
+h1{font-size:18pt;margin:8mm 0 1mm;letter-spacing:.3px}
+.sub{font-size:8.5pt;color:#333}
+.boxes{display:flex;gap:6mm;margin-top:6mm}
+.box{flex:1;border:1px solid #ddd;border-radius:2mm;padding:3.5mm 4mm;line-height:1.6}
+.box .t{color:#a51f24;font-weight:700;font-size:8pt;letter-spacing:.5px;margin-bottom:1mm}
+table{width:100%;border-collapse:collapse;margin-top:6mm;font-size:8pt}
+th,td{white-space:nowrap}
+th{background:#2b1d1d;color:#fff;font-weight:600;text-align:left;padding:2.2mm 2mm}
+td{padding:2.4mm 2mm;border-bottom:1px solid #e3e3e3}
+.r{text-align:right}.c{text-align:center}
+tr{page-break-inside:avoid}
+tr.tot td{font-weight:700;border-bottom:1.5px solid #333}
+.note{font-size:8pt;margin-top:3mm}
+.aging{display:flex;margin-top:5mm;border:1px solid #ddd}
+.aging div{flex:1;text-align:center;padding:2.5mm 1mm;border-right:1px solid #ddd;font-size:8pt;line-height:1.5}
+.aging b{font-size:9pt}
+.aging .tot{flex:1.6;background:#a51f24;color:#fff;border:none}
+.pay{margin-top:6mm}.pay h3{font-size:9pt;margin:0 0 2mm}
+.pay table{margin-top:0;width:auto;font-size:8.5pt}.pay td{border:none;padding:1.4mm 10mm 1.4mm 0}
+.foot{position:fixed;background:#fff;left:18mm;right:14mm;bottom:8mm;border-top:1px solid #333;padding-top:3mm;text-align:center;font-size:8pt;line-height:1.6}
+.foot .ar{font-family:'DejaVu Sans';direction:rtl}
+.dense td{padding:1.2mm 2mm}.page.dense{padding-top:9mm}.dense .head img{width:22mm}.dense .pay table td{padding:1mm 10mm 1mm 0}.dense .box{padding:2.5mm 4mm}.dense .boxes{margin-top:4mm}.dense h1{margin-top:5mm}.dense .pay{margin-top:4mm}.dense .aging{margin-top:3mm}
+</style></head><body><div class="page {{DENSE}}">
+<div class="bar"></div><img class="wm" src="{{LOGO}}">
+<div class="head"><img src="{{LOGO}}"><div class="co">
+<div class="ar">شركة تروغاج يونايتد سولوشنز</div>
+<div class="en">TruGage United Solutions Company</div>
+<div class="reg">VAT 313100954400003 (ضريبة) · CR 7050588693 (س.ت)</div></div></div>
+<h1>STATEMENT OF ACCOUNT</h1>
+<div class="sub">Statement date: {{DATE}} · Open items only (unpaid and partially paid invoices) · Currency: SAR</div>
+<div class="boxes">
+<div class="box"><div class="t">CUSTOMER</div>{{CUSTOMER}}</div>
+<div class="box"><div class="t">CONTACT / TERMS</div>{{CONTACT}}</div></div>
+<table><tr><th>Invoice No.</th><th>Issue Date</th><th>Customer PO</th><th>Sales Order</th><th>Due Date</th><th class="c">Days Overdue</th><th class="r">Invoice Total</th><th class="r">Balance Due</th></tr>
+{{ROWS}}<tr class="tot"><td colspan="6">Total</td><td class="r">{{TT}}</td><td class="r">{{TB}}</td></tr></table>
+<div class="note">All amounts are in SAR and include VAT at 15%.</div>
+<div class="aging"><div>Current<br><b>{{CUR}}</b></div><div>1-30 days<br><b>{{A}}</b></div><div>31-60 days<br><b>{{B}}</b></div><div>61-90 days<br><b>{{C}}</b></div><div>90+<br><b>{{D}}</b></div><div class="tot">Total Outstanding<br><b>SAR {{TB}}</b></div></div>
+<div class="pay"><h3>Payment details</h3><table>
+<tr><td>Beneficiary</td><td>Trugage United Solutions Company</td></tr>
+<tr><td>Bank Name</td><td>Saudi Awwal Bank (SAB)</td></tr>
+<tr><td>IBAN</td><td>SA9045000000262405764001</td></tr>
+<tr><td>Account No.</td><td>262405764001</td></tr></table>
+<div class="note" style="line-height:1.6">Please quote the invoice numbers above as the payment reference. If your records differ from this statement, please contact us within 7 days at info@trugage.com or +966 12 268 0595.</div></div>
+<div class="foot"><div class="ar">٧٤١١ شارع عبد العزيز, ٣٠٨١ حي الفيصلية, جدة ٢٣٤٤٢, المملكة العربية السعودية</div>
+<div>7411 Abdulaziz Street, 3081 Al Faisaliyah District, Jeddah 23442</div>
+<div>+966 12 268 0595 · info@trugage.com · www.trugage.com</div></div>
+</div></body></html>

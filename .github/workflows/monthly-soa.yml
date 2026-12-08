@@ -1,0 +1,87 @@
+name: Monthly SOA run
+
+on:
+  schedule:
+    # 05:00 UTC = 08:00 Riyadh, on the 1st-3rd. The script only acts on the first
+    # working day: the 1st, or Sunday when the 1st is a Friday or Saturday.
+    - cron: "0 5 1-3 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run builds files only (download them from the run); live uploads to Drive and creates Gmail drafts"
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+      customer:
+        description: "Optional: limit to one customer number, e.g. CUS-00003"
+        required: false
+      date:
+        description: "Optional statement date YYYY-MM-DD (default: today in Riyadh)"
+        required: false
+
+concurrency:
+  group: monthly-soa
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  soa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools and fonts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ghostscript fonts-dejavu-core fonts-inter
+          pip install -q -r requirements.txt
+
+      - name: Run
+        env:
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          ZOHO_DC: ${{ secrets.ZOHO_DC }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          MODE: ${{ github.event_name == 'schedule' && 'scheduled' || inputs.mode }}
+          CUSTOMER: ${{ inputs.customer }}
+          DATE: ${{ inputs.date }}
+        run: |
+          args=()
+          case "$MODE" in
+            scheduled) ;;
+            live) args+=(--force) ;;
+            *) args+=(--dry-run) ;;
+          esac
+          [ -n "$CUSTOMER" ] && args+=(--customer "$CUSTOMER")
+          [ -n "$DATE" ] && args+=(--date "$DATE")
+          python -m soa.main "${args[@]}"
+
+      - name: Keep the generated files for 30 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soa-output-${{ github.run_number }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  tests:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y -q ghostscript poppler-utils fonts-dejavu-core fonts-inter && pip install -q -r requirements.txt && pytest -q
